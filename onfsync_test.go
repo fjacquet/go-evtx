@@ -42,7 +42,10 @@ func TestOnFsync_NotCalledUnderLock(t *testing.T) {
 	go func() { done <- w.Close() }()
 
 	select {
-	case <-done:
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Close: %v", err)
+		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("Close timed out: OnFsync is still being called under w.mu")
 	}
